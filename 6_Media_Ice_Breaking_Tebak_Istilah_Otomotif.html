@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tebak Istilah Otomotif</title>
+<style>
+:root{--bg:#eef2f5;--ink:#17232d;--mut:#51606c;--card:#fff;--line:#c9d3db;--acc:#c8352b;--ok:#1d7a46;--bad:#b3261e;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10171d;--ink:#e8eef2;--mut:#a3b1bc;--card:#1a242c;--line:#33424e;--acc:#ff6b5e;--ok:#5fd08e;--bad:#ff8a80;--on:#10171d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 16px}
+h1{font-size:1.5rem;margin:0}
+.sub{color:var(--mut);margin:2px 0 18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;text-align:center}
+#acak{font-size:2.2rem;font-weight:800;letter-spacing:.3em;color:var(--acc);margin:6px 0 4px;word-break:break-all}
+#clue{color:var(--mut);margin:0 0 14px}
+input{font:inherit;width:100%;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:center;text-transform:uppercase}
+button{font:inherit;padding:10px 16px;margin:10px 4px 0;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#fb{min-height:1.6em;margin:12px 0 0;font-weight:700}
+.top{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Tebak Istilah Otomotif</h1>
+<p class="sub">Ice breaking: susun huruf acak menjadi istilah yang benar. Bisa dimainkan per kelompok.</p>
+<div class="box">
+<div class="top"><span id="no"></span><span id="skor"></span></div>
+<div id="acak" aria-live="polite"></div>
+<p id="clue"></p>
+<input id="in" autocomplete="off" aria-label="Jawabanmu" placeholder="Ketik jawabanmu">
+<div><button class="main" id="ok">Periksa</button><button id="skip">Lewati</button></div>
+<p id="fb" aria-live="polite"></p>
+</div>
+</main>
+<script>
+const W=[["BATERAI","Menyimpan listrik, diisi oleh charger"],["TERMINAL","Kutub tempat klem dipasang"],["ELEKTROLIT","Cairan asam di dalam aki"],["VOLTAGE","Bahasa Inggris dari tegangan"],["CHARGE","Bahasa Inggris dari mengisi"],["CLAMP","Penjepit pada kabel charger"],["WARNING","Kata peringatan di manual"],["VENTILASI","Sirkulasi udara agar gas tidak menumpuk"],["KAPASITAS","Tertulis dalam satuan Ah pada label"],["KOROSIF","Sifat asam baterai yang merusak kulit dan logam"]];
+const $=s=>document.querySelector(s);
+let i=0,s=0;
+const mix=w=>{let a;do{a=w.split('').sort(()=>Math.random()-.5).join('')}while(a==w);return a};
+function next(){
+ if(i>=W.length){$('#acak').textContent='SELESAI';$('#clue').textContent='';$('#in').hidden=true;$('#ok').hidden=true;$('#skip').textContent='Main lagi';$('#fb').textContent='Skor akhir: '+s+' dari '+W.length;return}
+ $('#no').textContent='Soal '+(i+1)+' dari '+W.length;$('#skor').textContent='Skor '+s;
+ $('#acak').textContent=mix(W[i][0]).split('').join(' ');$('#clue').textContent='Petunjuk: '+W[i][1];$('#in').value='';$('#in').focus()}
+function cek(){
+ const v=$('#in').value.trim().toUpperCase().replace(/\s/g,'');if(!v)return;
+ if(v==W[i][0]){s++;$('#fb').style.color='var(--ok)';$('#fb').textContent='Benar!';i++;next()}
+ else{$('#fb').style.color='var(--bad)';$('#fb').textContent='Belum tepat, coba lagi atau lewati.'}}
+$('#ok').onclick=cek;
+$('#in').onkeydown=e=>{if(e.key=='Enter')cek()};
+$('#skip').onclick=()=>{
+ if(i>=W.length){i=0;s=0;$('#in').hidden=false;$('#ok').hidden=false;$('#skip').textContent='Lewati';$('#fb').textContent='';next();return}
+ $('#fb').style.color='var(--mut)';$('#fb').textContent='Jawaban: '+W[i][0];i++;next()};
+next();
+</script>
+</body>
+</html>
